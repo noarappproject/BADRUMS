@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEDRUMS</title>
+<link rel="icon" href="assets/icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ממשק בזמן המשחק: ניקוד, זמן, חיים, שלב -->
+  <header class="hud">
+    <div class="stat"><span class="lbl">ניקוד</span><span class="num score" id="hudScore">0</span></div>
+    <div class="stat"><canvas width="24" height="24" data-icon="time" data-color="info"></canvas><span class="lbl">זמן</span><span class="num time" id="hudTime">0</span></div>
+    <div class="stat"><span class="lbl">חיים</span><span class="hearts" id="hudHearts"></span><span class="num life" id="hudLives">3</span></div>
+    <div class="stat"><span class="lbl">שלב</span><span class="num" id="hudLevel">1</span></div>
+    <div class="stat"><canvas id="keyIcon" width="30" height="24"></canvas><span class="lbl">מפתחות</span><span class="num time" id="hudKeys">0/0</span></div>
+    <div class="hud-btns">
+      <button class="btn btn-secondary sq" id="btnPause" title="השהיה (P)" aria-label="השהיה"><canvas width="24" height="24" data-icon="pause"></canvas></button>
+      <button class="btn btn-secondary sq" id="btnSound" title="צליל" aria-label="צליל"><canvas width="24" height="24" id="soundIcon"></canvas></button>
+      <button class="btn btn-secondary sq" id="btnMusic" title="מוזיקה" aria-label="מוזיקה"><canvas width="24" height="24" id="musicIcon"></canvas></button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="game" width="960" height="576"></canvas>
+
+    <!-- מסך פתיחה -->
+    <div class="overlay" id="scrStart">
+      <div class="box">
+        <canvas class="px" id="logoCv" width="560" height="200"></canvas>
+        <p class="tag">מחפשים. בורחים. שורדים.</p>
+        <div class="btns">
+          <button class="btn btn-primary" data-act="start"><canvas width="24" height="24" data-icon="play"></canvas><span>מתחילים</span></button>
+          <button class="btn btn-secondary" data-act="help"><span>הוראות</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- הוראות -->
+    <div class="overlay hidden" id="scrHelp">
+      <div class="box">
+        <h2>איך משחקים</h2>
+        <ul class="help">
+          <li><canvas width="40" height="32" data-mini="key"></canvas><span><b>מחפשים:</b> אספו את כל המפתחות במבוך.</span></li>
+          <li><canvas width="40" height="32" data-mini="door"></canvas><span><b>יוצאים:</b> כשכל המפתחות אצלכם, הדלת נפתחת ונהיית ירוקה. היכנסו אליה.</span></li>
+          <li><canvas width="40" height="32" data-mini="op"></canvas><span><b>בורחים:</b> מפלצת שנוגעת בכם לוקחת לב. כשהן מרגישות אתכם, הן רודפות.</span></li>
+          <li><canvas width="40" height="32" data-mini="time"></canvas><span><b>שורדים:</b> אם הזמן נגמר, מאבדים לב ומקבלים עוד 30 שניות.</span></li>
+        </ul>
+        <div class="keys">
+          <div><kbd>חיצים</kbd> או <kbd>W A S D</kbd> זזים</div>
+          <div><kbd>רווח</kbd> קופצים מעל מפלצת</div>
+          <div><kbd>X</kbd> מהממים מפלצת קרובה</div>
+          <div><kbd>P</kbd> השהיה</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-primary" data-act="start"><canvas width="24" height="24" data-icon="play"></canvas><span>מתחילים</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- השהיה -->
+    <div class="overlay hidden" id="scrPause">
+      <div class="box">
+        <h2>הפסקה קטנה</h2>
+        <p>המפלצות מחכות. גם הטיימר.</p>
+        <div class="btns">
+          <button class="btn btn-primary" data-act="resume"><canvas width="24" height="24" data-icon="play"></canvas><span>המשך</span></button>
+          <button class="btn btn-secondary" data-act="restart"><canvas width="24" height="24" data-icon="restart"></canvas><span>משחקים שוב</span></button>
+          <button class="btn btn-secondary" data-act="help2"><span>הוראות</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- סוף שלב -->
+    <div class="overlay hidden" id="scrLevel">
+      <div class="box">
+        <canvas class="px char" id="cvLevel" width="128" height="128"></canvas>
+        <h2>יצאת מהמבוך!</h2>
+        <p id="levelText"></p>
+        <div class="btns">
+          <button class="btn btn-primary" data-act="next"><canvas width="24" height="24" data-icon="play"></canvas><span>שלב הבא</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ניצחון -->
+    <div class="overlay hidden" id="scrWin">
+      <div class="box">
+        <canvas class="px char" id="cvWin" width="128" height="128"></canvas>
+        <h2>ניצחת! יצאת מכל המבוכים</h2>
+        <p id="winText"></p>
+        <div class="btns">
+          <button class="btn btn-primary" data-act="restart"><canvas width="24" height="24" data-icon="restart"></canvas><span>משחקים שוב</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- הפסד -->
+    <div class="overlay hidden" id="scrLose">
+      <div class="box">
+        <canvas class="px char" id="cvLose" width="128" height="128"></canvas>
+        <h2 class="danger-title">המפלצות ניצחו הפעם</h2>
+        <p id="loseText"></p>
+        <div class="btns">
+          <button class="btn btn-primary" data-act="restart"><canvas width="24" height="24" data-icon="restart"></canvas><span>משחקים שוב</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- כפתורי מגע (רק במסכי מגע) -->
+  <div class="touch" id="touch">
+    <div class="dpad">
+      <button class="btn btn-secondary" data-dir="up" aria-label="למעלה">▲</button>
+      <button class="btn btn-secondary" data-dir="left" aria-label="שמאלה">◀</button>
+      <button class="btn btn-secondary" data-dir="down" aria-label="למטה">▼</button>
+      <button class="btn btn-secondary" data-dir="right" aria-label="ימינה">▶</button>
+    </div>
+    <div class="acts">
+      <button class="btn btn-primary" data-touch="jump">קפיצה</button>
+      <button class="btn btn-secondary" data-touch="attack">מכה</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/game.js"></script>
+</body>
+</html>

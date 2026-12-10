@@ -1,0 +1,87 @@
+/* ===== BEDRUMS · המשחק ===== */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: #B1AC1B; color: #272606; font-family: 'Heebo', sans-serif; font-size: 17px;
+  display: flex; align-items: center; justify-content: center; overflow: auto;
+  user-select: none; -webkit-user-select: none;
+}
+canvas { image-rendering: pixelated; }
+.wrap { width: min(960px, 100vw - 16px); margin: 8px auto; }
+
+.hud {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  background: #463680; border: 4px solid #8B6CFF; border-bottom: 0; border-radius: 10px 10px 0 0;
+  padding: 8px 14px; color: #f6f5e4;
+}
+.stat { display: flex; align-items: center; gap: 6px; }
+.lbl { font-size: 15px; }
+.num { font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 24px; min-width: 28px; direction: ltr; }
+.num.score { color: #59FF00; }
+.num.time { color: #22D3EE; }
+.num.life { color: #FF9F43; font-size: 18px; }
+.num.low { animation: pulse .5s steps(2) infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.hearts { display: flex; gap: 3px; }
+.hud-btns { margin-inline-start: auto; display: flex; gap: 8px; }
+.btn.sq { padding: 7px; box-shadow: 0 4px 0 #2a2050; }
+.btn.sq.off { opacity: .55; }
+
+.stage { position: relative; border: 4px solid #8B6CFF; border-radius: 0 0 10px 10px; overflow: hidden; background: #272606; box-shadow: 0 6px 0 #463680; }
+#game { display: block; width: 100%; height: auto; }
+
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(39, 38, 6, .55); padding: 12px;
+}
+.overlay.hidden { display: none; }
+.box {
+  background: #e2daff; border: 4px solid #8B6CFF; border-radius: 10px; box-shadow: 0 6px 0 #463680;
+  padding: 22px 28px; text-align: center; max-width: 640px; width: 100%;
+  animation: pop .25s steps(4);
+  max-height: 100%; overflow: auto;
+}
+@keyframes pop { from { transform: scale(.85); } to { transform: scale(1); } }
+.box h2 { font-family: 'Rubik', sans-serif; font-size: 34px; margin: 6px 0 8px; }
+.box p { margin: 6px 0 14px; font-size: 18px; }
+.box .tag { font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 24px; }
+#logoCv { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
+.char { display: block; margin: 0 auto; background: #B1AC1B; border-radius: 8px; }
+.danger-title { color: #8f0000; }
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+
+.help { list-style: none; padding: 0; margin: 0 0 12px; text-align: right; }
+.help li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 17px; }
+.help canvas { background: #B1AC1B; border-radius: 4px; flex: none; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; text-align: right; font-size: 16px; margin-bottom: 10px; }
+kbd { font-family: 'Rubik', sans-serif; font-weight: 700; background: #8B6CFF; color: #272606; border-radius: 5px; padding: 1px 8px; box-shadow: 0 3px 0 #534199; }
+
+.touch { display: none; justify-content: space-between; align-items: center; margin-top: 14px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 54px); gap: 6px; direction: ltr; }
+.dpad [data-dir="up"] { grid-column: 2; grid-row: 1; }
+.dpad [data-dir="left"] { grid-column: 1; grid-row: 2; }
+.dpad [data-dir="down"] { grid-column: 2; grid-row: 2; }
+.dpad [data-dir="right"] { grid-column: 3; grid-row: 2; }
+.dpad .btn { justify-content: center; padding: 0; font-size: 20px; }
+.acts { display: flex; gap: 10px; }
+.acts .btn { padding: 16px 20px; }
+@media (pointer: coarse) { .touch { display: flex; } }
+@media (max-width: 600px) { .hud { gap: 10px; } .num { font-size: 20px; } .lbl { font-size: 13px; } .box h2 { font-size: 26px; } }
+/* ===== כפתורים: ארבעה מצבים ===== */
+.btn {
+  font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 18px;
+  border: 0; border-radius: 8px; padding: 12px 22px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: transform .06s, filter .1s, box-shadow .06s;
+  position: relative; top: 0;
+}
+.btn canvas { image-rendering: pixelated; }
+.btn-primary { background: #59FF00; color: #272606; box-shadow: 0 5px 0 #359900; }
+.btn-secondary { background: #8B6CFF; color: #272606; box-shadow: 0 5px 0 #534199; }
+/* מעבר עכבר: בהיר יותר */
+.btn:hover:not(:disabled), .btn.is-hover { filter: brightness(1.15); }
+/* לחוץ: יורד קצת והצל נעלם */
+.btn:active:not(:disabled), .btn.is-pressed { transform: translateY(5px); box-shadow: none; }
+/* לא פעיל: שקוף למחצה */
+.btn:disabled, .btn.is-disabled { opacity: .5; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid #22D3EE; outline-offset: 3px; }
